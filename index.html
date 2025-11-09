@@ -1,0 +1,702 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Event Management System</title>
+    <!-- Link to your external style.css file -->
+    <link rel="stylesheet" href="style.css">
+    
+    <!-- Using Inter font from Google Fonts -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+</head>
+<body class="bg-gray-100 font-sans leading-normal tracking-normal">
+
+    <!-- Navigation Bar -->
+    <nav class="bg-white shadow-md p-4 flex justify-between items-center">
+        <div class="text-2xl font-bold text-blue-600">EventEase</div>
+        <div>
+            <a href="#" class="nav-link px-4 py-2 rounded" onclick="showPage('home')">Home</a>
+            <a href="#" class="nav-link px-4 py-2 rounded" onclick="showPage('events')">Events</a>
+            <a href="#" id="nav-bookings" class="nav-link px-4 py-2 rounded" onclick="showPage('bookings')" style="display: none;">My Bookings</a>
+            <a href="#" id="nav-admin" class="nav-link px-4 py-2 rounded" onclick="showPage('admin')" style="display: none;">Admin Panel</a>
+            <!-- Added Register Button -->
+            <button id="nav-register" class="bg-green-500 hover:bg-green-600 text-white px-4 py-2 rounded" onclick="showModal('register-modal')">Register</button>
+            <button id="nav-login" class="bg-blue-500 hover:bg-blue-600 text-white px-4 py-2 rounded" onclick="showModal('login-modal')">Login</button>
+            <button id="nav-logout" class="bg-red-500 hover:bg-red-600 text-white px-4 py-2 rounded" style="display: none;" onclick="logout()">Logout</button>
+        </div>
+    </nav>
+
+    <!-- Main Content -->
+    <main class="p-6">
+
+        <!-- Page: Home -->
+        <section id="home" class="page">
+            <div class="text-center p-12 bg-white shadow-lg rounded-lg">
+                <h1 class="text-5xl font-bold mb-4">Welcome to EventEase</h1>
+                <p class="text-xl text-gray-700 mb-8">Your one-stop solution for managing and booking events.</p>
+                <button class="bg-blue-600 text-white font-bold py-3 px-8 rounded-lg text-lg hover:bg-blue-700 transition duration-300" onclick="showPage('events')">Browse Events</button>
+            </div>
+        </section>
+
+        <!-- Page: All Events -->
+        <section id="events" class="page" style="display: none;">
+            <h2 class="text-3xl font-bold mb-6">Upcoming Events</h2>
+            <div id="all-events-list" class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
+                <!-- Event cards will be injected here by JavaScript -->
+            </div>
+        </section>
+
+        <!-- Page: My Bookings (User) -->
+        <section id="bookings" class="page" style="display: none;">
+            <h2 class="text-3xl font-bold mb-6">My Bookings</h2>
+            <div id="my-bookings-list" class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
+                <!-- User's booked event cards will be injected here -->
+            </div>
+        </section>
+
+        <!-- Page: Admin Panel (Admin) -->
+        <section id="admin" class="page" style="display: none;">
+            <div class="flex justify-between items-center mb-6">
+                <h2 class="text-3xl font-bold">Admin Panel: Manage Events</h2>
+                <button class="bg-green-500 hover:bg-green-600 text-white font-bold py-2 px-4 rounded" onclick="showAddEventModal()">
+                    Add New Event
+                </button>
+            </div>
+            <!-- Admin's view of all events for management -->
+            <div id="admin-events-list" class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
+                <!-- Admin event cards will be injected here -->
+            </div>
+        </section>
+
+    </main>
+
+    <!-- Modal: Login -->
+    <div id="login-modal" class="modal">
+        <div class="modal-content">
+            <span class="close-button" onclick="closeModal('login-modal')">&times;</span>
+            <h3 class="text-2xl font-bold mb-4">Login</h3>
+            <div id="login-error" class="text-red-500 mb-4" style="display:none;"></div>
+            <form id="login-form" onsubmit="login(event)">
+                <div class="mb-4">
+                    <label for="username" class="block text-gray-700 mb-2">Username</label>
+                    <input type="text" id="username" class="w-full p-2 border rounded" required>
+                </div>
+                <div class="mb-4">
+                    <label for="password" class="block text-gray-700 mb-2">Password</label>
+                    <input type="password" id="password" class="w-full p-2 border rounded" required>
+                </div>
+                <button type="submit" class="w-full bg-blue-500 hover:bg-blue-600 text-white p-2 rounded">Login</button>
+            </form>
+        </div>
+    </div>
+
+    <!-- NEW Modal: Register -->
+    <div id="register-modal" class="modal">
+        <div class="modal-content">
+            <span class="close-button" onclick="closeModal('register-modal')">&times;</span>
+            <h3 class="text-2xl font-bold mb-4">Register</h3>
+            <div id="register-error" class="text-red-500 mb-4" style="display:none;"></div>
+            <form id="register-form" onsubmit="register(event)">
+                <div class="mb-4">
+                    <label for="reg-username" class="block text-gray-700 mb-2">Username</label>
+                    <input type="text" id="reg-username" class="w-full p-2 border rounded" required>
+                </div>
+                <!-- New Email Field -->
+                <div class="mb-4">
+                    <label for="reg-email" class="block text-gray-700 mb-2">Email</label>
+                    <input type="email" id="reg-email" class="w-full p-2 border rounded" required>
+                </div>
+                <div class="mb-4">
+                    <label for="reg-password" class="block text-gray-700 mb-2">Password</label>
+                    <input type="password" id="reg-password" class="w-full p-2 border rounded" required>
+                </div>
+                <div class="mb-4">
+                    <label for="reg-confirm-password" class="block text-gray-700 mb-2">Confirm Password</label>
+                    <input type="password" id="reg-confirm-password" class="w-full p-2 border rounded" required>
+                </div>
+                <button type="submit" class="w-full bg-green-500 hover:bg-green-600 text-white p-2 rounded">Create Account</button>
+            </form>
+        </div>
+    </div>
+
+    <!-- Modal: Add/Edit Event (Admin) -->
+    <div id="event-modal" class="modal">
+        <div class="modal-content">
+            <span class="close-button" onclick="closeModal('event-modal')">&times;</span>
+            <h3 id="event-modal-title" class="text-2xl font-bold mb-4">Add New Event</h3>
+            <div id="event-error" class="text-red-500 mb-4" style="display:none;"></div>
+            <form id="event-form" onsubmit="saveEvent(event)">
+                <!-- Hidden input for event ID (used for editing) -->
+                <input type="hidden" id="event-id">
+                
+                <div class="mb-4">
+                    <label for="event-title" class="block text-gray-700 mb-2">Title</label>
+                    <input type="text" id="event-title" class="w-full p-2 border rounded" required>
+                </div>
+                <div class="mb-4">
+                    <label for="event-description" class="block text-gray-700 mb-2">Description</label>
+                    <textarea id="event-description" class="w-full p-2 border rounded" rows="4" required></textarea>
+                </div>
+                <div class="mb-4">
+                    <label for="event-date" class="block text-gray-700 mb-2">Date and Time</label>
+                    <input type="datetime-local" id="event-date" class="w-full p-2 border rounded" required>
+                </div>
+                <div class="mb-4">
+                    <label for="event-location" class="block text-gray-700 mb-2">Location</label>
+                    <input type="text" id="event-location" class="w-full p-2 border rounded" required>
+                </div>
+                <div class="mb-4">
+                    <label for="event-capacity" class="block text-gray-700 mb-2">Capacity</label>
+                    <input type="number" id="event-capacity" class="w-full p-2 border rounded" min="1" required>
+                </div>
+                
+                <button type="submit" class="w-full bg-green-500 hover:bg-green-600 text-white p-2 rounded">Save Event</button>
+            </form>
+        </div>
+    </div>
+    
+    <!-- Snackbar for messages -->
+    <div id="snackbar" class="">Message</div>
+
+    <!-- JavaScript -->
+    <script>
+        // --- GLOBAL STATE ---
+        let currentUser = null;
+        let allEventsCache = []; // Caches events for the admin panel edit feature
+
+        // --- API URLS ---
+        // FIX: Use an absolute path from your 'localhost' root
+        const API_BASE_URL = '/Event Management/api/'; 
+        const API_URLS = {
+            register:        API_BASE_URL + 'register.php', // Added register URL
+            login:           API_BASE_URL + 'login.php',
+            logout:          API_BASE_URL + 'logout.php',
+            getEvents:       API_BASE_URL + 'get_events.php',
+            getMyBookings:   API_BASE_URL + 'get_my_bookings.php',
+            bookEvent:       API_BASE_URL + 'book_event.php',
+            cancelBooking:   API_BASE_URL + 'cancel_booking.php',
+            addEvent:        API_BASE_URL + 'add_event.php',
+            editEvent:       API_BASE_URL + 'edit_event.php',
+            deleteEvent:     API_BASE_URL + 'delete_event.php'
+        };
+
+        // --- INITIALIZATION ---
+        // Runs when the page is first loaded
+        document.addEventListener('DOMContentLoaded', () => {
+            // Check if user is already logged in (from localStorage)
+            const storedUser = localStorage.getItem('user');
+            if (storedUser) {
+                currentUser = JSON.parse(storedUser);
+                updateUIForLogin();
+                loadMyBookings();
+            }
+            
+            // Always load all events for all users
+            loadAllEvents();
+            
+            // Set default page
+            showPage('home');
+        });
+
+        // --- AUTHENTICATION ---
+        
+        /**
+         * NEW: Attempts to register a new user
+         */
+        async function register(event) {
+            event.preventDefault();
+            const username = document.getElementById('reg-username').value;
+            const email = document.getElementById('reg-email').value;
+            const password = document.getElementById('reg-password').value;
+            const confirmPassword = document.getElementById('reg-confirm-password').value;
+            const registerError = document.getElementById('register-error');
+
+            if (password !== confirmPassword) {
+                registerError.textContent = 'Passwords do not match.';
+                registerError.style.display = 'block';
+                return;
+            }
+            
+            if (password.length < 6) {
+                registerError.textContent = 'Password must be at least 6 characters long.';
+                registerError.style.display = 'block';
+                return;
+            }
+
+            try {
+                const response = await fetch(API_URLS.register, {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify({ username, email, password }) // Send email to API
+                });
+                const data = await response.json();
+
+                if (data.success) {
+                    showMessage('Registration successful! You can now log in.', 'success');
+                    closeModal('register-modal');
+                    registerError.style.display = 'none';
+                    document.getElementById('register-form').reset();
+                } else {
+                    registerError.textContent = data.message;
+                    registerError.style.display = 'block';
+                }
+            } catch (error) {
+                console.error('Registration error:', error);
+                registerError.textContent = 'An unexpected error occurred.';
+                registerError.style.display = 'block';
+            }
+        }
+
+        /**
+         * Attempts to log the user in by calling the login API
+         */
+        async function login(event) {
+            event.preventDefault();
+            const username = document.getElementById('username').value;
+            const password = document.getElementById('password').value;
+            const loginError = document.getElementById('login-error');
+
+            try {
+                const response = await fetch(API_URLS.login, {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify({ username, password })
+                });
+                const data = await response.json();
+
+                if (data.success) {
+                    currentUser = data.user;
+                    localStorage.setItem('user', JSON.stringify(currentUser)); // Store user data
+                    
+                    updateUIForLogin();
+                    loadMyBookings();
+                    loadAllEvents(); // Refresh events to show correct booking status
+                    
+                    closeModal('login-modal');
+                    showPage('home');
+                    showMessage('Login successful!', 'success');
+                    loginError.style.display = 'none';
+                    document.getElementById('login-form').reset();
+                } else {
+                    loginError.textContent = data.message;
+                    loginError.style.display = 'block';
+                }
+            } catch (error) {
+                console.error('Login error:', error);
+                loginError.textContent = 'An unexpected error occurred.';
+                loginError.style.display = 'block';
+            }
+        }
+
+        /**
+         * Logs the user out by calling the logout API
+         */
+        async function logout() {
+            try {
+                const response = await fetch(API_URLS.logout, { method: 'POST' });
+                const data = await response.json();
+
+                if (data.success) {
+                    currentUser = null;
+                    localStorage.removeItem('user'); // Clear user data
+                    
+                    updateUIForLogin();
+                    showPage('home');
+                    
+                    // Clear user-specific data from UI
+                    document.getElementById('my-bookings-list').innerHTML = '';
+                    
+                    showMessage('Logged out successfully.', 'success');
+                } else {
+                    showMessage(data.message, 'error');
+                }
+            } catch (error) {
+                console.error('Logout error:', error);
+                showMessage('An unexpected error occurred during logout.', 'error');
+            }
+        }
+        
+        /**
+         * Updates the nav bar and visible pages based on login state and role
+         */
+        function updateUIForLogin() {
+            if (currentUser) {
+                // Show user/admin links, hide login/register buttons
+                document.getElementById('nav-register').style.display = 'none';
+                document.getElementById('nav-login').style.display = 'none';
+                document.getElementById('nav-logout').style.display = 'inline-block';
+                document.getElementById('nav-bookings').style.display = 'inline-block';
+                
+                if (currentUser.role === 'admin') {
+                    document.getElementById('nav-admin').style.display = 'inline-block';
+                } else {
+                    document.getElementById('nav-admin').style.display = 'none';
+                }
+            } else {
+                // Show login/register buttons, hide user/admin links
+                document.getElementById('nav-register').style.display = 'inline-block';
+                document.getElementById('nav-login').style.display = 'inline-block';
+                document.getElementById('nav-logout').style.display = 'none';
+                document.getElementById('nav-bookings').style.display = 'none';
+                document.getElementById('nav-admin').style.display = 'none';
+            }
+        }
+
+
+        // --- DATA FETCHING AND RENDERING ---
+
+        /**
+         * Fetches all events from the API and renders them
+         */
+        async function loadAllEvents() {
+            try {
+                const response = await fetch(API_URLS.getEvents);
+                const data = await response.json();
+
+                if (data.success) {
+                    allEventsCache = data.events; // Cache for admin edits
+                    
+                    // Render for 'events' page
+                    renderEventList(data.events, 'all-events-list', 'book');
+                    
+                    // Render for 'admin' page
+                    renderEventList(data.events, 'admin-events-list', 'admin');
+                } else {
+                    showMessage(data.message, 'error');
+                }
+            } catch (error) {
+                console.error('Error loading events:', error);
+                showMessage('Failed to load events from server.', 'error');
+            }
+        }
+
+        /**
+         * Fetches the current user's bookings from the API
+         */
+        async function loadMyBookings() {
+            if (!currentUser) return; // Don't fetch if not logged in
+
+            try {
+                const response = await fetch(API_URLS.getMyBookings);
+                const data = await response.json();
+
+                const listElement = document.getElementById('my-bookings-list');
+                if (data.success) {
+                    if (data.bookings.length > 0) {
+                        renderEventList(data.bookings, 'my-bookings-list', 'cancel');
+                    } else {
+                        listElement.innerHTML = '<p class="text-gray-600 col-span-full">You have not booked any events yet.</p>';
+                    }
+                } else {
+                    // This can happen if the session expired on the server but not localStorage
+                    listElement.innerHTML = `<p class="text-red-600 col-span-full">Error: ${data.message}</p>`;
+                }
+            } catch (error) {
+                console.error('Error loading bookings:', error);
+                showMessage('Failed to load your bookings.', 'error');
+            }
+        }
+
+        /**
+         * Generic function to render a list of events into a container
+         * @param {Array} eventArray - The list of events (or bookings) to render
+         * @param {string} containerId - The ID of the HTML element to fill
+         * @param {string} type - 'book', 'cancel', or 'admin' (controls button type)
+         */
+        function renderEventList(eventArray, containerId, type) {
+            const container = document.getElementById(containerId);
+            container.innerHTML = ''; // Clear existing content
+
+            if (!eventArray || eventArray.length === 0) {
+                if (type === 'book') {
+                    container.innerHTML = '<p class="text-gray-600 col-span-full">No events found.</p>';
+                }
+                return;
+            }
+
+            eventArray.forEach(event => {
+                const card = document.createElement('div');
+                card.className = 'bg-white shadow-lg rounded-lg overflow-hidden';
+                
+                // Format date
+                const eventDate = new Date(event.event_date);
+                const formattedDate = eventDate.toLocaleString('en-US', {
+                    year: 'numeric', month: 'long', day: 'numeric',
+                    hour: '2-digit', minute: '2-digit'
+                });
+                
+                // Calculate spots
+                const spotsLeft = event.capacity - event.booked;
+
+                // Build button HTML based on type
+                let buttonHtml = '';
+                if (type === 'book') {
+                    if (spotsLeft > 0) {
+                        buttonHtml = `<button class="bg-blue-500 hover:bg-blue-600 text-white font-bold py-2 px-4 rounded" onclick="handleBookEvent(${event.event_id})">Book Now</button>`;
+                    } else {
+                        buttonHtml = `<button class="bg-gray-400 text-gray-700 font-bold py-2 px-4 rounded" disabled>Event Full</button>`;
+                    }
+                } else if (type === 'cancel') {
+                    // For 'cancel', the 'event' object is a booking, so we use 'booking_id'
+                    buttonHtml = `<button class="bg-red-500 hover:bg-red-600 text-white font-bold py-2 px-4 rounded" onclick="handleCancelBooking(${event.booking_id})">Cancel Booking</button>`;
+                } else if (type === 'admin') {
+                    buttonHtml = `
+                        <button class="bg-yellow-500 hover:bg-yellow-600 text-white font-bold py-2 px-4 rounded mr-2" onclick="showEditEventModal(${event.event_id})">Edit</button>
+                        <button class="bg-red-500 hover:bg-red-600 text-white font-bold py-2 px-4 rounded" onclick="handleDeleteEvent(${event.event_id})">Delete</button>
+                    `;
+                }
+
+                card.innerHTML = `
+                    <div class="p-6">
+                        <h3 class="text-2xl font-bold mb-2">${event.title}</h3>
+                        <p class="text-gray-600 mb-2">${formattedDate}</p>
+                        <p class="text-gray-700 mb-4">${event.location}</p>
+                        <p class="text-gray-700 mb-4">${event.description}</p>
+                        <div class="flex justify-between items-center">
+                            <div>${buttonHtml}</div>
+                            <span class="text-md font-semibold ${spotsLeft > 0 ? 'text-green-600' : 'text-red-600'}">
+                                ${spotsLeft} / ${event.capacity} Spots Left
+                            </span>
+                        </div>
+                    </div>
+                `;
+                container.appendChild(card);
+            });
+        }
+
+
+        // --- EVENT ACTIONS (USER) ---
+        
+        /**
+         * Handles the 'Book' button click
+         */
+        async function handleBookEvent(eventId) {
+            if (!currentUser) {
+                showMessage('You must be logged in to book an event.', 'error');
+                showModal('login-modal');
+                return;
+            }
+            
+            try {
+                const response = await fetch(API_URLS.bookEvent, {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify({ event_id: eventId })
+                });
+                const data = await response.json();
+
+                if (data.success) {
+                    showMessage('Event booked successfully!', 'success');
+                    loadAllEvents(); // Refresh event list (for capacity)
+                    loadMyBookings(); // Refresh my bookings list
+                } else {
+                    showMessage(data.message, 'error');
+                }
+            } catch (error) {
+                console.error('Booking error:', error);
+                showMessage('An unexpected error occurred.', 'error');
+            }
+        }
+        
+        /**
+         * Handles the 'Cancel Booking' button click
+         */
+        async function handleCancelBooking(bookingId) {
+            if (!confirm('Are you sure you want to cancel this booking?')) {
+                return;
+            }
+
+            try {
+                const response = await fetch(API_URLS.cancelBooking, {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify({ booking_id: bookingId })
+                });
+                const data = await response.json();
+                
+                if (data.success) {
+                    showMessage('Booking cancelled successfully.', 'success');
+                    loadAllEvents(); // Refresh event list (for capacity)
+                    loadMyBookings(); // Refresh my bookings list
+                } else {
+                    showMessage(data.message, 'error');
+                }
+            } catch (error) {
+                console.error('Cancel booking error:', error);
+                showMessage('An unexpected error occurred.', 'error');
+            }
+        }
+
+
+        // --- EVENT ACTIONS (ADMIN) ---
+
+        /**
+         * Shows the 'Add Event' modal (blank form)
+         */
+        function showAddEventModal() {
+            document.getElementById('event-form').reset();
+            document.getElementById('event-id').value = ''; // Ensure ID is blank
+            document.getElementById('event-modal-title').textContent = 'Add New Event';
+            document.getElementById('event-error').style.display = 'none';
+            showModal('event-modal');
+        }
+
+        /**
+         * Shows the 'Edit Event' modal (form pre-filled with event data)
+         */
+        function showEditEventModal(eventId) {
+            // Find the event from our cache
+            const event = allEventsCache.find(e => e.event_id == eventId);
+            if (!event) {
+                showMessage('Could not find event to edit.', 'error');
+                return;
+            }
+
+            // Populate the form
+            document.getElementById('event-id').value = event.event_id;
+            document.getElementById('event-title').value = event.title;
+            document.getElementById('event-description').value = event.description;
+            // Format date for datetime-local input (YYYY-MM-DDTHH:mm)
+            const localDate = new Date(event.event_date);
+            const offset = localDate.getTimezoneOffset();
+            const localISOTime = new Date(localDate.getTime() - (offset * 60000)).toISOString().slice(0, 16);
+            document.getElementById('event-date').value = localISOTime;
+            
+            document.getElementById('event-location').value = event.location;
+            document.getElementById('event-capacity').value = event.capacity;
+
+            document.getElementById('event-modal-title').textContent = 'Edit Event';
+            document.getElementById('event-error').style.display = 'none';
+            showModal('event-modal');
+        }
+
+        /**
+         * Saves an event (either add new or update existing)
+         */
+        async function saveEvent(event) {
+            event.preventDefault();
+            const eventId = document.getElementById('event-id').value;
+            
+            const eventData = {
+                title: document.getElementById('event-title').value,
+                description: document.getElementById('event-description').value,
+                event_date: document.getElementById('event-date').value,
+                location: document.getElementById('event-location').value,
+                capacity: parseInt(document.getElementById('event-capacity').value, 10)
+            };
+            
+            let url = API_URLS.addEvent;
+            let method = 'POST';
+            
+            if (eventId) {
+                // This is an edit
+                eventData.event_id = parseInt(eventId, 10);
+                url = API_URLS.editEvent;
+            }
+
+            try {
+                const response = await fetch(url, {
+                    method: method,
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify(eventData)
+                });
+                const data = await response.json();
+                
+                const errorEl = document.getElementById('event-error');
+                if (data.success) {
+                    showMessage(`Event ${eventId ? 'updated' : 'added'} successfully!`, 'success');
+                    closeModal('event-modal');
+                    loadAllEvents(); // Refresh the event list
+                    errorEl.style.display = 'none';
+                } else {
+                    errorEl.textContent = data.message;
+                    errorEl.style.display = 'block';
+                }
+            } catch (error) {
+                console.error('Save event error:', error);
+                const errorEl = document.getElementById('event-error');
+                errorEl.textContent = 'An unexpected error occurred.';
+                errorEl.style.display = 'block';
+            }
+        }
+
+        /**
+         * Deletes an event
+         */
+        async function handleDeleteEvent(eventId) {
+            if (!confirm('Are you sure you want to delete this event? This will also cancel all user bookings for it.')) {
+                return;
+            }
+            
+            try {
+                const response = await fetch(API_URLS.deleteEvent, {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify({ event_id: eventId })
+                });
+                const data = await response.json();
+
+                if (data.success) {
+                    showMessage('Event deleted successfully.', 'success');
+                    loadAllEvents(); // Refresh the event list
+                } else {
+                    showMessage(data.message, 'error');
+                }
+            } catch (error) {
+                console.error('Delete event error:', error);
+                showMessage('An unexpected error occurred.', 'error');
+            }
+        }
+
+
+        // --- UI UTILITY FUNCTIONS ---
+
+        /**
+         * Shows the specified page and hides all others
+         */
+        function showPage(pageId) {
+            document.querySelectorAll('.page').forEach(page => {
+                page.style.display = 'none';
+            });
+            document.getElementById(pageId).style.display = 'block';
+        }
+
+        /**
+         * Shows the specified modal
+         */
+        function showModal(modalId) {
+            document.getElementById(modalId).style.display = 'flex';
+        }
+
+        /**
+         * Closes the specified modal
+         */
+        function closeModal(modalId) {
+            document.getElementById(modalId).style.display = 'none';
+        }
+        
+        /**
+         * Shows a temporary snackbar message
+         * @param {string} message - The text to display
+         * @param {string} type - 'success' or 'error'
+         */
+        function showMessage(message, type = 'success') {
+            const snackbar = document.getElementById('snackbar');
+            snackbar.textContent = message;
+            snackbar.className = `show ${type}`; // Add 'success' or 'error' class for color
+            
+            setTimeout(() => {
+                snackbar.className = snackbar.className.replace('show', '');
+            }, 3000); // Hide after 3 seconds
+        }
+
+    </script>
+</body>
+</html>
+
+
+
+
